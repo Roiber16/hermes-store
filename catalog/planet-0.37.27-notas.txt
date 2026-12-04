@@ -1,0 +1,4 @@
+80 mensajes opcionales para los avisos, con un historial que evita repetirlos antes de 28 días.
+Dificultad del juego mediante fragmentos de 12, 6 o 3 segundos.
+Historial de las últimas 200 preguntas para dar prioridad a canciones todavía no utilizadas.
+Acceso a los controles de actividad desde el reproductor para pausar, continuar o terminar.

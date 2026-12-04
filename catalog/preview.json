@@ -1,0 +1,57 @@
+{
+  "apps": [
+    {
+      "version": "0.37.27",
+      "versionCode": 88,
+      "size": 10330538,
+      "sha256": "04a652349880857671ede07a909afd3ccdb75efc5d8d48f0248facfcf90d4af7",
+      "package": "cu.roi.surco",
+      "android": "Android 8 o posterior",
+      "date": "2026-12-02",
+      "changes": [
+        "80 mensajes opcionales para los avisos, con un historial que evita repetirlos antes de 28 días.",
+        "Dificultad del juego mediante fragmentos de 12, 6 o 3 segundos.",
+        "Historial de las últimas 200 preguntas para dar prioridad a canciones todavía no utilizadas.",
+        "Acceso a los controles de actividad desde el reproductor para pausar, continuar o terminar."
+      ],
+      "id": "planet",
+      "title": "Planet Music",
+      "category": "Música",
+      "description": "Tu biblioteca de música, con letras, cola de reproducción y temas.",
+      "detail": "Reproductor de música para Android. Organiza las canciones del teléfono, consulta las letras y personaliza su apariencia.",
+      "features": [
+        [
+          "Biblioteca",
+          "Organiza las canciones que tienes en el teléfono."
+        ],
+        [
+          "Letras",
+          "Consulta las letras y acompaña la reproducción."
+        ],
+        [
+          "Personalización",
+          "Cambia el aspecto del reproductor con sus temas."
+        ]
+      ],
+      "author": "Roi",
+      "screenNote": "Capturas reales de pruebas anteriores.",
+      "screens": [
+        {
+          "title": "Biblioteca",
+          "src": "assets/planet-screen-1.webp"
+        },
+        {
+          "title": "Reproductor",
+          "src": "assets/planet-screen-2.webp"
+        },
+        {
+          "title": "Cola de reproducción",
+          "src": "assets/planet-screen-3.webp"
+        }
+      ],
+      "icon": "assets/planet-icon.png",
+      "download": null,
+      "history": []
+    }
+  ]
+}
