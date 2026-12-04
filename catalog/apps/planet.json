@@ -1,0 +1,42 @@
+{
+  "id": "planet",
+  "title": "Planet Music",
+  "category": "Música",
+  "description": "Tu biblioteca de música, con letras, cola de reproducción y temas.",
+  "detail": "Reproductor de música para Android. Organiza las canciones del teléfono, consulta las letras y personaliza su apariencia.",
+  "features": [
+    [
+      "Biblioteca",
+      "Organiza las canciones que tienes en el teléfono."
+    ],
+    [
+      "Letras",
+      "Consulta las letras y acompaña la reproducción."
+    ],
+    [
+      "Personalización",
+      "Cambia el aspecto del reproductor con sus temas."
+    ]
+  ],
+  "author": "Roi",
+  "screenNote": "Capturas reales de pruebas anteriores.",
+  "screens": [
+    {
+      "title": "Biblioteca",
+      "src": "assets/planet-screen-1.webp"
+    },
+    {
+      "title": "Reproductor",
+      "src": "assets/planet-screen-2.webp"
+    },
+    {
+      "title": "Cola de reproducción",
+      "src": "assets/planet-screen-3.webp"
+    }
+  ],
+  "icon": "assets/planet-icon.png",
+  "androidPackage": "cu.roi.surco",
+  "versionDates": {
+    "0.37.27": "2026-12-02"
+  }
+}
