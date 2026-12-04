@@ -1,0 +1,8 @@
+dist/
+.cache/
+node_modules/
+.env*
+.dev.vars*
+*.pem
+Hermes-Store-Vista-Previa.html
+/.openai/

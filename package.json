@@ -1,0 +1,12 @@
+{
+  "name": "hermes-store",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "preview:build": "node scripts/build.mjs --preview",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
