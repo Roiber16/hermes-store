@@ -1,57 +1,134 @@
 {
   "apps": [
     {
-      "version": "0.37.27",
-      "versionCode": 88,
-      "size": 10330538,
-      "sha256": "04a652349880857671ede07a909afd3ccdb75efc5d8d48f0248facfcf90d4af7",
-      "package": "cu.roi.surco",
-      "android": "Android 8 o posterior",
-      "date": "2026-12-02",
-      "changes": [
-        "80 mensajes opcionales para los avisos, con un historial que evita repetirlos antes de 28 días.",
-        "Dificultad del juego mediante fragmentos de 12, 6 o 3 segundos.",
-        "Historial de las últimas 200 preguntas para dar prioridad a canciones todavía no utilizadas.",
-        "Acceso a los controles de actividad desde el reproductor para pausar, continuar o terminar."
-      ],
       "id": "planet",
       "title": "Planet Music",
       "category": "Música",
-      "description": "Tu biblioteca de música, con letras, cola de reproducción y temas.",
-      "detail": "Reproductor de música para Android. Organiza las canciones del teléfono, consulta las letras y personaliza su apariencia.",
+      "description": "Toda tu música, con letras que te acompañan y una apariencia que puedes hacer tuya.",
+      "detail": "Planet reúne tu colección local en una biblioteca con canciones, álbumes, artistas y carpetas. Puedes escuchar sin conexión, guardar tus colas, consultar letras sincronizadas y convertir un verso en una tarjeta para compartir. Los temas cambian el ambiente de toda la aplicación, mientras tus listas y favoritos siguen contigo.",
       "features": [
         [
-          "Biblioteca",
-          "Organiza las canciones que tienes en el teléfono."
+          "Tu colección, organizada",
+          "Encuentra canciones por artista, álbum o carpeta. Crea listas y guarda tus favoritos sin duplicar los archivos de música."
         ],
         [
-          "Letras",
-          "Consulta las letras y acompaña la reproducción."
+          "Letras que siguen la canción",
+          "Consulta letras sincronizadas, ajusta sus tiempos y conserva tus ediciones. La búsqueda y la traducción en línea necesitan conexión."
         ],
         [
-          "Personalización",
-          "Cambia el aspecto del reproductor con sus temas."
+          "Una cola a tu medida",
+          "Prepara el orden de escucha, busca una canción dentro de la cola y guarda varias colas para retomarlas después."
+        ],
+        [
+          "Temas con personalidad",
+          "Cambia colores y ambientes, elige variantes y descubre las animaciones de favoritos de cada tema."
+        ],
+        [
+          "Versos para compartir",
+          "Crea tarjetas con letras, fondos y distintos estilos. Elige el fragmento, ajusta la presentación y guarda o comparte el resultado."
+        ],
+        [
+          "Tu historia musical",
+          "Consulta canciones, artistas y álbumes por tiempo o reproducciones, también entre dos fechas. El resumen del año en curso se abre el 28 de diciembre."
+        ],
+        [
+          "Sincronización local opcional",
+          "Whisper propone tiempos para la letra a partir del audio. Requiere ARM64 y descargar un modelo de unos 60 MB por separado. Puedes revisar la propuesta antes de guardarla."
+        ],
+        [
+          "Recupera y vuelve a encontrar",
+          "Restaura listas borradas durante catorce días y revisa los vínculos de canciones movidas. Las coincidencias se aplican cuando las confirmas."
         ]
       ],
-      "author": "Roi",
-      "screenNote": "Capturas reales de pruebas anteriores.",
+      "author": "Planet Music",
+      "screenNote": "Interfaz original de Planet Music 0.37.37, presentada con una colección y letras de demostración.",
       "screens": [
         {
-          "title": "Biblioteca",
-          "src": "assets/planet-screen-1.webp"
+          "title": "Tu biblioteca",
+          "src": "assets/media/inicio.webp"
         },
         {
-          "title": "Reproductor",
-          "src": "assets/planet-screen-2.webp"
+          "title": "Reproductor predeterminado",
+          "src": "assets/media/reproductor.webp"
+        },
+        {
+          "title": "Letras sincronizadas",
+          "src": "assets/media/letras.webp"
+        },
+        {
+          "title": "Tema Harry Potter",
+          "src": "assets/media/hogwarts.webp"
+        },
+        {
+          "title": "Tema Juego de Tronos",
+          "src": "assets/media/tronos.webp"
+        },
+        {
+          "title": "Tema BTS",
+          "src": "assets/media/bts.webp"
         },
         {
           "title": "Cola de reproducción",
-          "src": "assets/planet-screen-3.webp"
+          "src": "assets/media/cola.webp"
+        },
+        {
+          "title": "Tarjetas con versos",
+          "src": "assets/media/tarjeta.webp"
         }
       ],
       "icon": "assets/planet-icon.png",
+      "androidPackage": "cu.roi.surco",
+      "versionDates": {
+        "0.37.27": "2026-12-02",
+        "0.37.35": "2026-12-10",
+        "0.37.37": "2026-12-11"
+      },
+      "intro": "Organiza las canciones del teléfono, prepara tus listas y sigue cada verso sin perder de vista lo que viene después.",
+      "video": {
+        "src": "assets/media/planet-presentacion.mp4",
+        "poster": "assets/media/poster.webp",
+        "size": 1415118
+      },
+      "version": "0.37.37",
+      "versionCode": 98,
+      "package": "cu.roi.surco",
+      "android": "Android 8 o posterior",
+      "date": "2026-12-11",
+      "size": 11544819,
+      "sha256": "b568537758e749238d6686412d7e47b4557c671c6e1f48035df12f54b605ac96",
       "download": null,
-      "history": []
+      "security": {
+        "status": "pending",
+        "engine": "ClamAV"
+      },
+      "changes": [
+        "Botones de ayuda, idioma y análisis de Whisper mejor separados, también en pantallas pequeñas.",
+        "Se elimina del menú de letras el acceso duplicado a crear tarjetas. El icono de la pantalla de letras sigue disponible.",
+        "Conserva la recuperación de listas, la revisión de archivos movidos y las estadísticas entre fechas de la versión 0.37.36.",
+        "Solo Whisper como motor local opcional; su modelo se descarga aparte."
+      ],
+      "history": [
+        {
+          "version": "0.37.37",
+          "versionCode": 98,
+          "package": "cu.roi.surco",
+          "android": "Android 8 o posterior",
+          "date": "2026-12-11",
+          "size": 11544819,
+          "sha256": "b568537758e749238d6686412d7e47b4557c671c6e1f48035df12f54b605ac96",
+          "download": null,
+          "security": {
+            "status": "pending",
+            "engine": "ClamAV"
+          },
+          "changes": [
+            "Botones de ayuda, idioma y análisis de Whisper mejor separados, también en pantallas pequeñas.",
+            "Se elimina del menú de letras el acceso duplicado a crear tarjetas. El icono de la pantalla de letras sigue disponible.",
+            "Conserva la recuperación de listas, la revisión de archivos movidos y las estadísticas entre fechas de la versión 0.37.36.",
+            "Solo Whisper como motor local opcional; su modelo se descarga aparte."
+          ]
+        }
+      ]
     }
   ]
 }
