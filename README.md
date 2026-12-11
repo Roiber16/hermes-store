@@ -1,6 +1,6 @@
 # Hermes Store
 
-Tienda de aplicaciones Android de Roi y Alejo. Se publica en GitHub Pages y los APK se distribuyen mediante GitHub Releases. Los visitantes no necesitan cuenta para consultar y descargar. Los permisos de publicación pertenecen al repositorio de GitHub.
+Catálogo público de aplicaciones para Android. Se publica en GitHub Pages y los APK se distribuyen mediante GitHub Releases. Los visitantes no necesitan cuenta para consultar y descargar. Los permisos de publicación pertenecen al repositorio de GitHub.
 
 ## Publicar una actualización desde el teléfono
 
@@ -10,7 +10,7 @@ Para Planet, las etiquetas tienen el formato `planet-v0.37.27`. La versión debe
 
 Los borradores no aparecen en la tienda. Si una versión se retira, el catálogo se reconstruye. Una beta permanece en el historial y la versión estable sigue siendo la descarga principal.
 
-Las capturas actuales de Planet proceden de pruebas anteriores. El análisis antivirus está pendiente. Leer el manifiesto y calcular la huella no equivale a analizar malware ni a verificar la firma de Android.
+Las capturas muestran los recursos de interfaz originales de Planet 0.37.37 con una colección y letras de demostración. El vídeo es un montaje de esas vistas, no una prueba de ejecución en un teléfono. Cada APK se analiza con ClamAV durante la compilación. El informe identifica el archivo por SHA-256 y muestra fecha, versión del motor, firmas y registro. Si hay una alerta, un error o firmas antiguas, la ficha bloquea la descarga. Los análisis se repiten al reconstruir el catálogo. No se garantiza la ausencia de amenazas ni se sustituye Play Protect; tampoco se verifica la firma de Android.
 
 ## Preparación inicial
 
@@ -47,3 +47,14 @@ node scripts/publish-release.mjs --repo propietario/hermes-store --app planet --
 El script crea un borrador, adjunta el APK y después publica. No sobrescribe versiones ya publicadas. Una subida a Drive por sí sola no inicia la publicación. Para una integración automática con Drive habría que añadir una conexión y un disparador autorizados.
 
 La disponibilidad desde Cuba se debe comprobar en un teléfono conectado a esa red, tanto para la página como para el servidor de descargas de GitHub.
+
+## Análisis gratuito de APK
+
+GitHub Actions instala ClamAV desde los repositorios de Ubuntu y actualiza sus firmas oficiales con freshclam antes de preparar el catálogo. Una prueba con la muestra inofensiva EICAR comprueba que el motor detecta y que los errores no producen un resultado aprobado. No se requieren claves de VirusTotal ni se envían archivos a un servicio de análisis externo. Los informes HTML y JSON se publican en reports/ y el catálogo incluye sus rutas para la web y clientes Android. El registro completo se carga solo al abrir el informe.
+
+Las descargas directas de GitHub Releases siguen siendo públicas. El bloqueo de una ficha no elimina ni pone en cuarentena el recurso de GitHub: una detección debe ser revisada por el equipo y, si corresponde, debe retirarse la publicación.
+
+
+La ficha actual presenta Planet Music 0.37.37, Android 8+, con metadatos extraídos de la APK en cada publicación. El vídeo de un minuto usa la música proporcionada por el propietario, con el cambio de temas a los 36,5 segundos. Es H.264/AAC a 540 × 960, con portada local, sin autoplay ni descarga del MP4 antes de pulsar Play. Las ocho capturas se amplían en un diálogo y se cargan de manera diferida.
+
+No se han añadido cuentas, Firebase ni un cliente APK de Hermes Store. Planet conserva únicamente Whisper como motor local opcional. Su modelo se descarga aparte (unos 60 MB) y requiere ARM64. Los motores Vosk y Spleeter se retiraron en 0.37.36. No publicar el proyecto Android privado en este repositorio.
