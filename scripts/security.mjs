@@ -7,7 +7,7 @@ import path from 'node:path';
 export const pendingScan = {status:'pending', engine:'ClamAV', reason:'Este archivo todavía no tiene un análisis disponible.'};
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const runCommand = (command, args) => new Promise(resolve => {
-  execFile(command, args, {encoding:'utf8', timeout:180000, maxBuffer:2 * 1024 * 1024, env:{...process.env, LC_ALL:'C', TZ:'UTC'}}, (error, stdout, stderr) => resolve({code:error ? (Number.isInteger(error.code) ? error.code : null) : 0, stdout:stdout || '', stderr:stderr || '', failed:!!error && !Number.isInteger(error.code)}));
+  execFile(command, args, {encoding:'utf8', timeout:360000, maxBuffer:2 * 1024 * 1024, env:{...process.env, LC_ALL:'C', TZ:'UTC'}}, (error, stdout, stderr) => resolve({code:error ? (Number.isInteger(error.code) ? error.code : null) : 0, stdout:stdout || '', stderr:stderr || '', failed:!!error && !Number.isInteger(error.code)}));
 });
 
 export function parseEngine(value, now = new Date()) {
@@ -38,7 +38,7 @@ export async function scanAPK(bytes, {run = runCommand, now = new Date()} = {}) 
     folder = await mkdtemp(path.join(tmpdir(), 'hermes-scan-'));
     const filePath = path.join(folder, 'application.apk');
     await writeFile(filePath, bytes, {mode:0o600});
-    const result = await run('clamscan', ['--stdout','--official-db-only=yes','--scan-archive=yes','--alert-exceeds-max=yes','--alert-encrypted=yes','--max-filesize=160M','--max-scansize=512M','--max-recursion=32','--max-files=10000','--max-scantime=120000','--allmatch=yes','--',filePath]);
+    const result = await run('clamscan', ['--stdout','--bytecode-timeout=60000','--official-db-only=yes','--scan-archive=yes','--alert-exceeds-max=yes','--alert-encrypted=yes','--max-filesize=160M','--max-scansize=512M','--max-recursion=32','--max-files=10000','--max-scantime=240000','--allmatch=yes','--',filePath]);
     Object.assign(report, classifyScan(result, filePath));
     report.log = (String(result.stdout || '') + '\n' + String(result.stderr || '')).split(filePath).join('APK').slice(0, 20000);
   } catch (error) {
