@@ -13,7 +13,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Obtener la versión actual de la tienda
         uses: actions/checkout@v6
@@ -32,6 +32,14 @@ jobs:
           restore-keys: hermes-apk-metadata-
       - name: Comprobar el catálogo
         run: npm test
+      - name: Instalar ClamAV y actualizar sus firmas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam
+      - name: Comprobar que el antivirus funciona
+        run: node scripts/security-check.mjs
       - name: Preparar catálogo y páginas
         run: npm run build
         env:
