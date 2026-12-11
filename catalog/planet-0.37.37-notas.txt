@@ -1,0 +1,4 @@
+Botones de ayuda, idioma y análisis de Whisper mejor separados, también en pantallas pequeñas.
+Se elimina del menú de letras el acceso duplicado a crear tarjetas. El icono de la pantalla de letras sigue disponible.
+Conserva la recuperación de listas, la revisión de archivos movidos y las estadísticas entre fechas de la versión 0.37.36.
+Solo Whisper como motor local opcional; su modelo se descarga aparte.

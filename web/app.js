@@ -1,163 +1,31 @@
-
-
-let apps = [];
-function esc(value) { return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function historyMarkup(app) {
-  if(app.history.length<2)return '';
-  return `<section class="detail-section"><h2>Versiones anteriores</h2>${app.history.slice(1).map(v=>`<details class="file-info" style="margin-bottom:12px"><summary>${esc(v.version)} · ${formatSize(v.size)} · ${esc(v.date)}</summary><ul class="changes-list">${v.changes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><a class="detail-button" href="${v.download}">Descargar ${esc(v.version)}</a></details>`).join('')}</section>`;
-}
-async function loadCatalog() {
-  const status=document.querySelector('#catalog-status'),retry=document.querySelector('#retry-catalog');retry.hidden=true;status.textContent='Cargando aplicaciones…';
-  try {
-    const response=window.__HERMES_CATALOG__?null:await fetch('catalog.json',{cache:'no-store'});const data=window.__HERMES_CATALOG__||await response.json();if(response&&!response.ok)throw Error(data.error);
-    apps=data.apps.map(app=>({...app,dateFull:new Date(app.date+'T12:00:00Z').toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'}),dateLabel:new Date(app.date+'T12:00:00Z').toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'})}));
-    for(const app of apps)iconMarkup[app.id]=app.icon?`<span class="icon" aria-hidden="true"><img src="${esc(app.icon)}" alt="" style="width:100%;height:100%;object-fit:cover"/></span>`:iconMarkup[app.id]||'<span class="icon" aria-hidden="true" style="background:#315dde;color:white;display:grid;place-items:center;font-size:30px">'+esc(app.title[0])+'</span>';
-    document.querySelector('#catalogo .grid').innerHTML=apps.map(app=>`<article class="app-card" data-category="${esc(app.category)}"><div class="card-title">${iconMarkup[app.id]}<div><h3>${esc(app.title)}</h3><span class="category">${esc(app.category)}</span></div></div><p>${esc(app.description)}</p><div class="card-bottom"><span class="card-version"><span>${esc(app.version)} · ${formatSize(app.size)}</span><time datetime="${app.date}">${esc(app.dateLabel)}</time></span><button class="detail-button" data-app="${app.id}">Ver</button></div></article>`).join('');
-    cards=Array.from(document.querySelectorAll('.app-card'));
-    document.querySelector('#spotlights').innerHTML=apps.slice(0,2).map((app,i)=>`<article class="spotlight ${i===0?'planet':'nexo'}"><div class="spot-copy"><p class="genre">${esc(app.category)}</p><h2>${esc(app.title)}</h2><p class="spot-description">${esc(app.description)}</p><button class="spot-button" data-app="${app.id}">Ver aplicación</button></div>${app.screens[0]?`<div class="spot-phone"><img src="${esc(app.screens[0].src)}" alt=""/></div>`:`<div class="spot-icon">${iconMarkup[app.id]}</div>`}</article>`).join('');
-    status.textContent=apps.length?'':'Todavía no hay aplicaciones publicadas.';route();
-  } catch(error) {status.textContent='No se pudo cargar el catálogo. Comprueba tu conexión y vuelve a intentar.';retry.hidden=false;}
-}
-document.querySelector('#retry-catalog').addEventListener('click',loadCatalog);
-
-const iconMarkup = {};
-const storeView = document.querySelector('#store-view');
-const appView = document.querySelector('#app-view');
-const search = document.querySelector('#search');
-const filters = Array.from(document.querySelectorAll('[data-category-filter]'));
-let cards = [];
-const imageViewer = document.querySelector('#image-viewer');
-let category = 'Todas';
-let activeApp;
-let imageIndex = 0;
-let viewerTrigger;
-let appTrigger;
-let galleryObserver;
-let selectedTheme = 'light';
-try { selectedTheme = localStorage.getItem('hermes-theme') === 'dark' ? 'dark' : 'light'; } catch (error) {}
-function applyTheme() {
-  document.documentElement.dataset.theme = selectedTheme;
-  for (const button of document.querySelectorAll('[data-theme-toggle]')) {
-    button.textContent = selectedTheme === 'dark' ? 'Modo claro' : 'Modo oscuro';
-  }
-}
-function normalize(value) {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-}
-function filter() {
-  const query = normalize(search.value);
-  let count = 0;
-  for (const card of cards) {
-    const matchesText = normalize(card.textContent).includes(query);
-    const matchesCategory = category === 'Todas' || category === card.dataset.category;
-    card.hidden = !(matchesText && matchesCategory);
-    if (!card.hidden) count++;
-  }
-  document.querySelector('#empty').hidden = count !== 0;
-  document.querySelector('#result').textContent = count + (count === 1 ? ' app' : ' apps');
-  document.querySelector('#spotlights').hidden = query.length > 0 || category !== 'Todas';
-  document.querySelector('#catalog-title').textContent = category === 'Todas' ? 'Todo el catálogo' : category;
-}
-function formatSize(bytes) {
-  return (bytes / 1000000).toLocaleString('es', {maximumFractionDigits: 2}) + ' MB';
-}
-function renderApp(raw) {
-  const app = {...raw, title: esc(raw.title), category: esc(raw.category), author: esc(raw.author), detail: esc(raw.detail), version: esc(raw.version), android: esc(raw.android), package: esc(raw.package), changes: raw.changes.map(esc), features: raw.features.map(pair=>pair.map(esc)), screens: raw.screens.map(screen=>({...screen,title:esc(screen.title)}))};
-  const hasScreens = app.screens.length > 0;
-  const metadata = app.version ? `<div><dt>Versión</dt><dd>${app.version}${app.prerelease ? ' · Beta' : ''}</dd></div><div><dt>Tamaño del APK</dt><dd>${formatSize(app.size)}</dd></div>` : '';
-  const versionDate = app.date ? `<div><dt>Fecha de la versión</dt><dd><time datetime="${app.date}">${app.dateFull}</time></dd></div>` : '';
-  const android = app.android || 'Requisito mínimo pendiente';
-  const changeList = app.changes ? `<section class="detail-section"><h2>Cambios en ${app.version}</h2><ul class="changes-list">${app.changes.map(change => `<li>${change}</li>`).join('')}</ul></section>` : '';
-  const poster = hasScreens ? `<div class="product-phone"><img src="${app.screens[0].src}" alt="${app.screens[0].title} de ${app.title}"/></div>` : iconMarkup[app.id];
-  const gallery = hasScreens ? `<div class="gallery-heading"><div><h2>Pantallas de la aplicación</h2><p>${esc(raw.screenNote || "Capturas de la aplicación.")}</p></div><div class="gallery-controls"><button class="gallery-button" id="gallery-previous">Anterior</button><span class="gallery-count" id="gallery-count">1 de ${app.screens.length}</span><button class="gallery-button" id="gallery-next">Siguiente</button></div></div><div class="screens-gallery" id="screens-gallery" aria-label="Capturas de ${app.title}">${app.screens.map((screen, index) => `<button class="screen-card" data-screen="${index}" aria-label="Ampliar ${screen.title}"><span class="screen-window"><img src="${screen.src}" alt="${screen.title} de ${app.title}" loading="lazy"/></span><span class="screen-caption">${screen.title}</span></button>`).join('')}</div>` : '<h2>Pantallas de la aplicación</h2><p class="detail-empty">Las capturas de esta aplicación se añadirán al preparar su publicación.</p>';
-  const fingerprint = app.sha256 ? `<details class="file-info"><summary>Información del archivo</summary><p>Archivo ${app.package} · Código de versión ${app.versionCode}.</p><p>SHA-256 del APK descargable.</p><code>${app.sha256}</code><p>La huella identifica este archivo y permite comprobar que la descarga está completa.</p></details>` : '';
-  appView.innerHTML = `<div class="detail-topbar"><button class="back-button" id="back-catalog">Volver al catálogo</button><button class="theme-button" data-theme-toggle>Modo oscuro</button></div><article><header class="product-hero"><div class="product-info"><div class="product-identity">${iconMarkup[app.id]}<div><h1 class="product-title" id="product-title">${app.title}</h1><p class="product-author">${app.author} · ${app.category}</p></div></div><p class="product-description">${app.detail}</p><dl class="product-meta">${metadata}${versionDate}<div><dt>Requiere</dt><dd>${android}</dd></div></dl>${app.download ? `<a class="pending-download" style="cursor:pointer;text-decoration:none" href="${app.download}">Descargar APK · ${formatSize(app.size)}</a>` : '<button class="pending-download" disabled>Publicación pendiente</button>'}<p class="download-note">${app.download ? app.android + '. Al instalar, Android puede pedir permiso a tu navegador.' : 'La descarga se habilitará al publicar el APK en GitHub Releases.'}</p><div class="security-state"><span class="security-symbol" aria-hidden="true"></span><span>Análisis del APK pendiente</span></div></div><div class="product-poster">${poster}</div></header><section class="detail-section">${gallery}</section>${changeList}${historyMarkup(raw)}<section class="detail-section"><h2>Qué puedes hacer</h2><div class="feature-grid">${app.features.map(feature => `<div class="feature-box"><h3>${feature[0]}</h3><p>${feature[1]}</p></div>`).join('')}</div></section><section class="detail-section"><h2>Análisis del APK</h2><p class="security-message">Aquí aparecerán la fecha, los resultados y el enlace al informe de VirusTotal cuando se analice esta versión.</p>${fingerprint}</section></article>`;
-  applyTheme();
-  document.querySelector('#back-catalog').addEventListener('click', () => { location.hash = '#catalogo'; });
-  const track = document.querySelector('#screens-gallery');
-  if (track) {
-    const previous = document.querySelector('#gallery-previous');
-    const next = document.querySelector('#gallery-next');
-    function updateGallery() {
-      const canScroll = track.scrollWidth > track.clientWidth + 2;
-      previous.disabled = !canScroll || track.scrollLeft <= 2;
-      next.disabled = !canScroll || track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
-      const firstCard = track.querySelector('.screen-card');
-      const index = Math.min(app.screens.length - 1, Math.round(track.scrollLeft / (firstCard.offsetWidth + 18)));
-      document.querySelector('#gallery-count').textContent = canScroll ? (index + 1) + ' de ' + app.screens.length : app.screens.length + ' capturas';
-    }
-    const scrollGallery = direction => track.scrollBy({left: direction * (track.querySelector('.screen-card').offsetWidth + 18), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
-    previous.addEventListener('click', () => scrollGallery(-1));
-    next.addEventListener('click', () => scrollGallery(1));
-    track.addEventListener('scroll', updateGallery, {passive: true});
-    galleryObserver = new ResizeObserver(updateGallery);
-    galleryObserver.observe(track);
-    for (const button of track.querySelectorAll('[data-screen]')) {
-      button.addEventListener('click', () => {
-        viewerTrigger = button;
-        imageIndex = Number(button.dataset.screen);
-        updateImage();
-        imageViewer.showModal();
-      });
-    }
-    requestAnimationFrame(updateGallery);
-  }
-}
-function updateImage() {
-  const screen = activeApp.screens[imageIndex];
-  document.querySelector('#viewer-image').src = screen.src;
-  document.querySelector('#viewer-image').alt = screen.title + ' de ' + activeApp.title;
-  document.querySelector('#viewer-title').textContent = screen.title;
-  document.querySelector('#viewer-previous').disabled = imageIndex === 0;
-  document.querySelector('#viewer-next').disabled = imageIndex === activeApp.screens.length - 1;
-}
-function route() {
-  galleryObserver?.disconnect();
-  galleryObserver = undefined;
-  if (imageViewer.open) imageViewer.close();
-  const id = location.hash.match(/^#\/app\/([a-z0-9-]+)$/)?.[1];
-  activeApp = apps.find(app => app.id === id);
-  const isProduct = Boolean(activeApp);
-  if(id && !activeApp) document.querySelector('#catalog-status').textContent='Esta aplicación no está disponible. Puedes explorar el catálogo.';
-  storeView.hidden = isProduct;
-  appView.hidden = !isProduct;
-  if (isProduct) {
-    renderApp(activeApp);
-    document.title = activeApp.title + ' · Hermes Store';
-    appView.focus({preventScroll: true});
-  } else {
-    appView.replaceChildren();
-    document.title = 'Hermes Store · Aplicaciones';
-    filter();
-    appTrigger?.focus({preventScroll: true});
-  }
-  window.scrollTo({top: 0, behavior: 'instant'});
-}
-search.addEventListener('input', filter);
-for (const button of filters) {
-  button.addEventListener('click', () => {
-    category = button.dataset.categoryFilter;
-    for (const item of filters) item.setAttribute('aria-pressed', String(item.dataset.categoryFilter === category));
-    if (activeApp) location.hash = '#catalogo';
-    filter();
-  });
-}
-document.addEventListener('click', event => {
-  const button=event.target.closest('[data-app]');
-  if(button){appTrigger=button;location.hash='#/app/'+button.dataset.app;}
-});
-document.addEventListener('click', event => {
-  if (!event.target.closest('[data-theme-toggle]')) return;
-  selectedTheme = selectedTheme === 'light' ? 'dark' : 'light';
-  try { localStorage.setItem('hermes-theme', selectedTheme); } catch (error) {}
-  applyTheme();
-});
-document.querySelector('#viewer-close').addEventListener('click', () => imageViewer.close());
-imageViewer.addEventListener('close', () => { if (viewerTrigger?.isConnected) viewerTrigger.focus(); });
-document.querySelector('#viewer-previous').addEventListener('click', () => { if (imageIndex > 0) { imageIndex--; updateImage(); } });
-document.querySelector('#viewer-next').addEventListener('click', () => { if (imageIndex < activeApp.screens.length - 1) { imageIndex++; updateImage(); } });
-
-window.addEventListener('hashchange', route);
-applyTheme();
-loadCatalog();
-
+const $=s=>document.querySelector(s);
+const asset=s=>window.__HERMES_MEDIA__?.[s]||s;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=(kind)=>{const paths={download:'M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4',play:'m8 5 11 7-11 7V5Z',shield:'M12 3 3 7v6c0 5 9 9 9 9s9-4 9-9V7l-9-4Zm-5 9 3 3 7-7'};return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[kind]||paths.play}"/></svg>`;};
+const size=n=>new Intl.NumberFormat('es',{maximumFractionDigits:1}).format(Number(n)/1000000)+' MB';
+const date=s=>{if(!s)return 'Sin fecha';const d=new Date(s.length===10?s+'T12:00:00Z':s);return Number.isNaN(d.valueOf())?'Sin fecha':new Intl.DateTimeFormat('es',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(d);};
+function local(value,ext){return typeof value==='string'&&new RegExp('^assets/[A-Za-z0-9._/-]+\\.(?:'+ext+')$').test(value)&&!value.split('/').includes('..')?value:'';}
+function download(v){try{const u=new URL(v.download);return v.security?.status==='no_detections'&&u.origin==='https://github.com'&&u.pathname.startsWith('/Roiber16/hermes-store/releases/download/')&&!u.search&&!u.hash?u.href:'';}catch{return '';}}
+function report(v){return /^reports\/[a-f0-9]{64}\.html$/.test(v.security?.reportURL||'')?v.security.reportURL:'';}
+async function init(){try{
+ const catalog=window.__HERMES_CATALOG__||await fetch('catalog.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json();});
+ const app=catalog.apps.find(a=>a.id==='planet')||catalog.apps[0];if(!app)throw Error('Aún no hay aplicaciones publicadas.');
+ const url=download(app),rp=report(app),clean=app.security?.status==='no_detections';
+ const scanLabel=clean?'ClamAV: sin detecciones':app.security?.status==='detections'?'Alerta de seguridad: descarga retenida':'Análisis antivirus pendiente';
+ document.title=app.title+' · Hermes Store';
+ const img=local(app.icon,'png|webp|jpg|jpeg');
+ const screens=(app.screens||[]).map(s=>`<button class="screen" data-screen="${esc(local(s.src,'png|webp|jpg|jpeg'))}" data-title="${esc(s.title)}" aria-label="Ampliar: ${esc(s.title)}"><img src="${esc(asset(s.src))}" width="390" height="800" alt="${esc(s.title)} en ${esc(app.title)}" loading="lazy" decoding="async"><span>${esc(s.title)}</span></button>`).join('');
+ const media=app.video&&local(app.video.src,'mp4')&&local(app.video.poster,'webp|jpg|png')?app.video:null;
+ $('#contenido').innerHTML=`<div class="breadcrumb"><span>Hermes Store</span><span aria-hidden="true">/</span><span>${esc(app.category)}</span></div>
+ <div class="eyebrow">Descubre tu próxima app</div><div class="intro"><img class="app-icon" src="${esc(asset(img))}" width="112" height="112" alt="Icono de ${esc(app.title)}"><div><h1>${esc(app.title)}</h1><p class="developer">${esc(app.author)}</p><p class="tagline">Reproductor de música · Android</p></div></div>
+ <div class="hero-layout"><div><p class="lead">${esc(app.description)}</p><p class="lead-secondary">${esc(app.intro||'')}</p><div class="pills"><span class="pill">Biblioteca sin conexión</span><span class="pill">Letras sincronizadas</span><span class="pill">Temas personalizables</span></div></div>
+ <aside class="download-card" aria-label="Descarga y requisitos">${url?`<a class="download" href="${esc(url)}">${icon('download')} Descargar APK · ${size(app.size)}</a>`:`<button class="download" disabled>${icon('shield')} Descarga pendiente de análisis</button>`}<p class="download-note">${url?'Descarga directa · Sin registro':'Disponible cuando termine la revisión del APK'}</p><dl class="metadata"><div><dt>Tamaño</dt><dd>${size(app.size)}</dd></div><div><dt>Versión</dt><dd>${esc(app.version)}</dd></div><div><dt>Actualizada</dt><dd>${date(app.date)}</dd></div><div><dt>Requisitos</dt><dd>${esc(app.android)}</dd></div></dl><a class="scan-link ${clean?'good':'pending'}" href="#seguridad">${icon('shield')} ${scanLabel}${clean?' · Ver informe':''}</a></aside></div>
+ ${media?`<section class="section" aria-labelledby="presentation-title"><div class="section-head"><h2 id="presentation-title">Así es Planet</h2><small>1 min · ${size(media.size)}</small></div><div class="video-stage"><video id="presentation" controls playsinline preload="none" poster="${esc(asset(media.poster))}" aria-label="Presentación de Planet Music"></video><div class="video-cover" id="video-cover"><div><strong>Tu música.<br>Tu universo.</strong><p>Un vistazo a las letras, las listas y los temas de Planet.</p><button class="play" id="play-video">${icon('play')} Ver presentación</button></div><img src="${esc(asset(media.poster))}" alt="Vista previa de Planet Music" width="540" height="960"></div></div><p class="video-caption">${esc(app.screenNote)} El vídeo solo se carga al pulsar reproducir.</p><p class="status" id="video-status" role="status"></p></section>`:''}
+ <section class="section" id="capturas" aria-labelledby="screens-title"><div class="section-head"><h2 id="screens-title">Dentro de Planet</h2><small>${app.screens.length} pantallas · Toca para ampliar</small></div><div class="screens">${screens}</div><p class="video-caption">${esc(app.screenNote)}</p></section>
+ <div class="detail-grid"><section class="section"><h2>Más que darle al play</h2><p class="description">${esc(app.detail)}</p><div class="features">${app.features.map(([title,text])=>`<article class="feature"><h3>${esc(title)}</h3><p>${esc(text)}</p></article>`).join('')}</div></section>
+ <section class="section" id="novedades"><h2>Qué hay de nuevo</h2><div class="changes-card"><div class="version-title"><strong>${esc(app.version)}</strong><span>Última versión</span></div><ul class="changes">${(app.changes||[]).map(text=>`<li>${esc(text)}</li>`).join('')}</ul></div><details class="versions"><summary>Versiones anteriores</summary>${(app.history||[]).filter(v=>v.version!==app.version).map(v=>`<div class="version-row"><div><strong>${esc(v.version)}</strong><small>${date(v.date)} · ${size(v.size)}</small></div>${download(v)?`<a href="${esc(download(v))}">Descargar</a>`:`<span>Pendiente de revisión</span>`}</div>`).join('')||'<p>No hay versiones anteriores en el catálogo.</p>'}</details></section></div>
+ <section class="security" id="seguridad"><h2>${icon('shield')} El APK, con su informe</h2><p>${clean?`ClamAV no detectó amenazas en el análisis del ${date(app.security.scannedAt)}. El informe corresponde exactamente a este archivo y muestra el motor, las firmas y su huella SHA-256.`:app.security?.status==='detections'?'ClamAV ha emitido una alerta. La descarga está retenida hasta que se revise el archivo.':'Todavía no hay un análisis completo para este archivo. La descarga se habilitará cuando ClamAV termine sin detecciones.'}</p>${rp?`<a class="report" href="${esc(rp)}">Consultar informe del archivo ↗</a>`:''}<p>Un análisis sin detecciones no garantiza que un archivo esté libre de amenazas. Mantén Play Protect activado. Si indica que la aplicación es dañina, detén la instalación y revisa el aviso.</p><details><summary>Instalación, permisos y huella del archivo</summary><p>Android puede pedir permiso al navegador para instalar una APK. Concede ese permiso solo cuando quieras instalarla y revócalo después. Un aviso de aplicación desconocida no equivale a una detección de software dañino.</p><p>Planet necesita acceso a tu música para mostrar la biblioteca. Las funciones en línea y la descarga opcional de modelos requieren conexión; escuchar tus archivos locales no.</p><p class="hash">SHA-256: ${esc(app.sha256||'Pendiente')}</p></details></section>`;
+ if(media){$('#play-video').onclick=()=>{const v=$('#presentation');v.src=asset(media.src);$('#video-cover').hidden=true;v.play().catch(()=>{$('#video-status').textContent='Pulsa el botón de reproducción del vídeo para comenzar.';});};$('#presentation').onerror=()=>{$('#video-status').textContent='No se pudo cargar el vídeo. Comprueba tu conexión y vuelve a intentarlo.';};}
+ document.querySelectorAll('[data-screen]').forEach(b=>b.onclick=()=>{if(!b.dataset.screen)return;$('#gallery-image').src=asset(b.dataset.screen);$('#gallery-image').alt=b.dataset.title;$('#gallery-caption').textContent=b.dataset.title;$('#gallery-dialog').showModal();});
+ }catch(error){$('#contenido').innerHTML='<p class="loading">'+esc(error.message||'No se pudo cargar el catálogo. Comprueba tu conexión y vuelve a abrir la página.')+'</p>';}}
+$('.close').onclick=()=>$('#gallery-dialog').close();$('#gallery-dialog').onclick=e=>{if(e.target===$('#gallery-dialog'))$('#gallery-dialog').close();};init();
