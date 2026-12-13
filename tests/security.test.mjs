@@ -15,7 +15,7 @@ test('outdated or missing signatures cannot produce a successful report',()=>{
 test('scanner errors, partial scans, limits, skipped files and detections block approval',()=>{
   const file='/tmp/application.apk';
   assert.equal(classifyScan({code:0,stdout:cleanOutput(file)},file).status,'no_detections');
-  for(const result of [{code:2,stdout:cleanOutput(file)},{code:null,stdout:cleanOutput(file),failed:true},{code:0,stdout:'Scanned files: 0\nInfected files: 0'},{code:0,stdout:cleanOutput(file)+'WARNING: skipped encrypted member'},{code:1,stdout:file+': Heuristics.Limits.Exceeded.MaxScanSize FOUND'}])assert.equal(classifyScan(result,file).status,'error');
+  for(const result of [{code:0,stdout:cleanOutput(file),stderr:'LibClamAV Warning: Bytecode BC.Legacy.Exploit.Andr-2 exceeded time limit'}, {code:2,stdout:cleanOutput(file)},{code:null,stdout:cleanOutput(file),failed:true},{code:0,stdout:'Scanned files: 0\nInfected files: 0'},{code:0,stdout:cleanOutput(file)+'WARNING: skipped encrypted member'},{code:1,stdout:file+': Heuristics.Limits.Exceeded.MaxScanSize FOUND'}])assert.equal(classifyScan(result,file).status,'error');
   assert.equal(classifyScan({code:1,stdout:file+': Eicar-Test-Signature FOUND'},file).status,'detections');
 });
 test('an APK is scanned as data and its report is bound to its exact bytes',async()=>{
@@ -28,6 +28,8 @@ test('an APK is scanned as data and its report is bound to its exact bytes',asyn
   assert.equal(report.status,'no_detections');
   assert.equal(calls.length,2);assert.equal(calls[1][0],'clamscan');
   assert(calls[1][1].includes('--alert-exceeds-max=yes'));
+  assert(calls[1][1].includes('--bytecode-timeout=60000'));
+  assert(calls[1][1].includes('--max-scantime=240000'));
   assert.equal(report.size,bytes.length);assert.equal(report.scannedAt,now.toISOString());
   assert(!report.log.includes('/tmp/'));
   assert(acceptScan(report,report).reportURL.endsWith(report.sha256+'.html'));
