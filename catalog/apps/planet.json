@@ -27,7 +27,7 @@
     ],
     [
       "Tu historia musical",
-      "Consulta canciones, artistas y álbumes por tiempo o reproducciones, también entre dos fechas. El resumen del año en curso se abre el 28 de diciembre."
+      "Consulta canciones, artistas y álbumes por tiempo o reproducciones, también entre dos fechas. Mi viaje está disponible durante cualquier mes, incluido diciembre. El resumen del año en curso se abre el 28 de diciembre."
     ],
     [
       "Sincronización local opcional",
@@ -79,12 +79,13 @@
   "versionDates": {
     "0.37.27": "2026-12-02",
     "0.37.35": "2026-12-10",
-    "0.37.37": "2026-12-11"
+    "0.37.37": "2026-12-11",
+    "0.37.38": "2026-12-13"
   },
   "intro": "Organiza las canciones del teléfono, prepara tus listas y sigue cada verso sin perder de vista lo que viene después.",
   "video": {
     "src": "assets/media/planet-presentacion.mp4",
     "poster": "assets/media/poster.webp",
-    "size": 1415118
+    "size": 1467977
   }
 }
